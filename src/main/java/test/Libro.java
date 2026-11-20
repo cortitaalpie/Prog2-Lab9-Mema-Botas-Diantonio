@@ -5,13 +5,21 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Scanner;
+import jakarta.persistence.Entity; import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.Column;
 
+@Entity
+@Table(name = "LIBRO")
 public class Libro {
 
+    @Id
+    @Column(name = "ISBN")
     private String isbn;
     private String titulo;
     private String autor;
     private String editorial;
+    @Column(name = "anio_publicacion")
     private int anioPublicacion;
 
     public Libro(String isbn, String titulo, String autor, String editorial, int anioPublicacion) {
@@ -20,6 +28,24 @@ public class Libro {
         this.autor = autor;
         this.editorial = editorial;
         this.anioPublicacion = anioPublicacion;
+    }
+
+    public Libro() { }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public void setAnioPublicacion(int anioPublicacion) {
+        this.anioPublicacion = anioPublicacion;
+    }
+
+    public void setEditorial(String editorial) {
+        this.editorial = editorial;
+    }
+
+    public void setAutor(String autor) {
+        this.autor = autor;
     }
 
     public String getIsbn() {

@@ -14,5 +14,6 @@
         <property name="format_sql">true</property>
         <!-- <property name="hibernate.hbm2ddl.auto">create</property> -->
         <property name="hibernate.hbm2ddl.auto">validate</property>
+        <mapping class="test.Libro"/>
     </session-factory>
 </hibernate-configuration>
