@@ -87,7 +87,7 @@ public class Main {
 
             switch (opcion) {
                 case 1:
-                    Libro.agregar(sc, conexion);
+                    Libro.agregar(sc);
                     break;
                 case 2:
                     Libro.listar();
