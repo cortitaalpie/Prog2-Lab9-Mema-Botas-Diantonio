@@ -4,10 +4,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Scanner;
 import jakarta.persistence.Entity; import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
+import org.hibernate.Session;
+import org.hibernate.HibernateException;
 
 @Entity
 @Table(name = "LIBRO")
@@ -113,22 +116,22 @@ public class Libro {
         }
     }
 
-    public static void listar(Connection conexion) {
-        String sql = "SELECT ISBN, titulo, autor FROM LIBRO";
+    public static void listar() {
 
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql);
-             ResultSet conjuntoResultados = instruccion.executeQuery()) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            List<Libro> listado = session.createQuery("FROM Libro", Libro.class).getResultList();
 
             System.out.printf("%n%-18s%-30s%s%n", "ISBN", "TÍTULO", "AUTOR");
             System.out.println("----------------------------------------------------------------------");
 
-            while (conjuntoResultados.next()) {
+            for (Libro libro : listado) {
                 System.out.printf("%-18s%-30s%s%n",
-                        conjuntoResultados.getString("ISBN"),
-                        conjuntoResultados.getString("titulo"),
-                        conjuntoResultados.getString("autor"));
+                        libro.getIsbn(),
+                        libro.getTitulo(),
+                        libro.getAutor());
             }
-        } catch (SQLException e) {
+        } catch (HibernateException e) {
             System.out.println("Error al listar los libros: " + e.getMessage());
         }
     }

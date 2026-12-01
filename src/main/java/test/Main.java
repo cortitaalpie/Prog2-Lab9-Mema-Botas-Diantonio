@@ -90,7 +90,7 @@ public class Main {
                     Libro.agregar(sc, conexion);
                     break;
                 case 2:
-                    Libro.listar(conexion);
+                    Libro.listar();
                     break;
                 case 3:
                     Libro.buscar(sc, conexion);
