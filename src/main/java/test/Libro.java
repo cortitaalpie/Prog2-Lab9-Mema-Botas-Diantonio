@@ -139,18 +139,18 @@ public class Libro {
         }
     }
 
-    public static void buscar(Scanner sc, Connection conexion) {
+    public static void buscar(Scanner sc) {
         String isbn = Main.leerTexto(sc, "Ingrese el ISBN: ");
 
         try {
-            Libro libro = buscarPorIsbn(conexion, isbn);
+            Libro libro = buscarPorIsbn( isbn);
 
             if (libro == null) {
                 System.out.println("No se encontró un libro con ese ISBN.");
             } else {
                 System.out.println("\n" + libro);
             }
-        } catch (SQLException e) {
+        } catch (HibernateException e) {
             System.out.println("Error al buscar el libro: " + e.getMessage());
         }
     }

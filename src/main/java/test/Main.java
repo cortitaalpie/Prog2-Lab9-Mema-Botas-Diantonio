@@ -93,7 +93,7 @@ public class Main {
                     Libro.listar();
                     break;
                 case 3:
-                    Libro.buscar(sc, conexion);
+                    Libro.buscar(sc);
                     break;
                 case 4:
                     Libro.modificar(sc, conexion);
