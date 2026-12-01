@@ -6,7 +6,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
-import jakarta.persistence.Entity; import jakarta.persistence.Table;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
 import org.hibernate.Session;
@@ -33,7 +35,8 @@ public class Libro {
         this.anioPublicacion = anioPublicacion;
     }
 
-    public Libro() { }
+    public Libro() {
+    }
 
     public void setTitulo(String titulo) {
         this.titulo = titulo;
@@ -247,6 +250,16 @@ public class Libro {
                 conjuntoResultados.next();
                 return conjuntoResultados.getInt(1);
             }
+        }
+    }
+
+
+    public static Libro buscarPorIsbn(String isbn) {
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+
+            return session.get(Libro.class, isbn);
         }
     }
 
