@@ -96,7 +96,7 @@ public class Main {
                     Libro.buscar(sc);
                     break;
                 case 4:
-                    Libro.modificar(sc, conexion);
+                    Libro.modificar(sc);
                     break;
                 case 5:
                     Libro.eliminar(sc, conexion);

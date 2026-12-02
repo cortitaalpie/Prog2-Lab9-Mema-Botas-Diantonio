@@ -145,11 +145,11 @@ public class Libro {
         }
     }
 
-    public static void modificar(Scanner sc, Connection conexion) {
+    public static void modificar(Scanner sc) {
         String isbn = Main.leerTexto(sc, "Ingrese el ISBN del libro a modificar: ");
 
         try {
-            Libro libro = buscarPorIsbn(conexion, isbn);
+            Libro libro = buscarPorIsbn(isbn);
 
             if (libro == null) {
                 System.out.println("No se encontró un libro con ese ISBN.");
@@ -164,26 +164,21 @@ public class Libro {
             String editorial = Main.leerTexto(sc, "Editorial: ");
             int anio = Main.leerEntero(sc, "Año de publicación: ");
 
-            String sql = "UPDATE LIBRO SET titulo = ?, autor = ?, editorial = ?, anio_publicacion = ? WHERE ISBN = ?";
+            libro.setTitulo(titulo);
+            libro.setAutor(autor);
+            libro.setEditorial(editorial);
+            libro.setAnioPublicacion(anio);
 
-            try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-                instruccion.setString(1, titulo);
-                instruccion.setString(2, autor);
-                instruccion.setString(3, editorial);
-                instruccion.setInt(4, anio);
-                instruccion.setString(5, isbn);
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
-                int resultado = instruccion.executeUpdate();
-
-                if (resultado == 1) {
-                    System.out.println("Libro modificado correctamente.");
-                } else {
-                    System.out.println("No se pudo modificar el libro.");
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println("Error al modificar el libro: " + e.getMessage());
+            session.beginTransaction();
+            session.merge(libro);
+            session.getTransaction().commit();
+            System.out.println("Libro modificado correctamente.");
         }
+            } catch (HibernateException e) {
+        System.out.println("Error al modificar el libro: " + e.getMessage());
+    }
     }
 
     public static void eliminar(Scanner sc, Connection conexion) {
