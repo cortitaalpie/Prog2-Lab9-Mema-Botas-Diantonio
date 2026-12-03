@@ -125,16 +125,16 @@ public class Main {
 
             switch (opcion) {
                 case 1:
-                    Socio.agregar(sc, conexion);
+                    Socio.agregar(sc);
                     break;
                 case 2:
-                    Socio.listar(conexion);
+                    Socio.listar();
                     break;
                 case 3:
-                    Socio.buscar(sc, conexion);
+                    Socio.buscar(sc);
                     break;
                 case 4:
-                    Socio.modificar(sc, conexion);
+                    Socio.modificar(sc);
                     break;
                 case 5:
                     Socio.eliminar(sc, conexion);
