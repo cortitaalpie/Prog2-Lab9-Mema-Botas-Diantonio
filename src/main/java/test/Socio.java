@@ -9,13 +9,31 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.Scanner;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.Column;
+import org.hibernate.Session;
+import org.hibernate.HibernateException;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+
+@Entity
+@Table(name = "SOCIO")
 public class Socio {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name= "id_socio")
     private int idSocio;
     private String nombre;
+    @Column(name = "DNI")
     private String dni;
     private String telefono;
+    @Column(name = "fecha_alta")
     private LocalDate fechaAlta;
+
+    public Socio() { }
 
     public Socio(int idSocio, String nombre, String dni, String telefono, LocalDate fechaAlta) {
         this.idSocio = idSocio;
@@ -249,6 +267,14 @@ public class Socio {
         }
 
         return null;
+    }
+
+    public static Socio buscarPorId(int idSocio){
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+
+            return session.get(Socio.class, idSocio);
+        }
     }
 
     private static Socio crearSocio(ResultSet conjuntoResultados) throws SQLException {
