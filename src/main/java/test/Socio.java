@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 import jakarta.persistence.Entity;
@@ -251,6 +252,21 @@ public class Socio {
         }
 
         return null;
+    }
+
+    public static Socio buscarPorDni(String dni){
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
+            List<Socio> listado = session.createQuery("FROM Socio WHERE dni = :dni", Socio.class).setParameter("dni", dni).getResultList();
+
+            if (listado.isEmpty()){
+                return null;
+            }else{
+                return listado.get(0);
+            }
+        }
+
     }
 
     public static Socio buscarPorId(Connection conexion, int idSocio) throws SQLException {
