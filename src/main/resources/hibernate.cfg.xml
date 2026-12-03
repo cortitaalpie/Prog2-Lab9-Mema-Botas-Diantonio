@@ -16,5 +16,6 @@
         <property name="hibernate.hbm2ddl.auto">validate</property>
         <mapping class="test.Libro"/>
         <mapping class="test.Socio"/>
+        <mapping class="test.Ejemplar"/>
     </session-factory>
 </hibernate-configuration>

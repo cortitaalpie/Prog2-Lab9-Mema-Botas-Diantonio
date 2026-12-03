@@ -1,32 +1,39 @@
 package test;
 
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Scanner;
 
+@Entity
+@Table(name = "EJEMPLAR")
 public class Ejemplar {
 
     static final String DISPONIBLE = "Disponible";
     static final String PRESTADO = "Prestado";
 
-    private String isbn;
-    private int nroEjemplar;
+    @EmbeddedId
+    private EjemplarId id;
     private String estado;
 
     public Ejemplar(String isbn, int nroEjemplar, String estado) {
-        this.isbn = isbn;
-        this.nroEjemplar = nroEjemplar;
+        this.id = new EjemplarId(isbn, nroEjemplar);
         this.estado = estado;
     }
 
+    public Ejemplar() { }
+
     public String getIsbn() {
-        return isbn;
+        return id.getIsbn();
     }
 
     public int getNroEjemplar() {
-        return nroEjemplar;
+        return id.getNroEjemplar();
     }
 
     public String getEstado() {
