@@ -197,7 +197,7 @@ public class Main {
                     Prestamo.registrarDevolucion(sc);
                     break;
                 case 3:
-                    Prestamo.listar(conexion);
+                    Prestamo.listar();
                     break;
                 case 0:
                     break;
