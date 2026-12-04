@@ -181,23 +181,30 @@ public class Libro {
     }
     }
 
-    public static void eliminar(Scanner sc, Connection conexion) {
+    public static void eliminar(Scanner sc) {
         String isbn = Main.leerTexto(sc, "Ingrese el ISBN del libro a eliminar: ");
 
         try {
-            Libro libro = buscarPorIsbn(conexion, isbn);
+            Libro libro = buscarPorIsbn(isbn);
 
             if (libro == null) {
                 System.out.println("No se encontró un libro con ese ISBN.");
                 return;
             }
 
-            if (contar(conexion, "SELECT COUNT(*) FROM PRESTAMO WHERE ISBN = ?", isbn) > 0) {
+            int prestamos;
+            int ejemplares;
+
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                prestamos = session.createQuery("FROM Prestamo WHERE ejemplar.id.isbn = :isbn", Prestamo.class).setParameter("isbn", isbn).getResultList().size();
+                ejemplares = session.createQuery("FROM Ejemplar WHERE id.isbn = :isbn", Ejemplar.class).setParameter("isbn", isbn).getResultList().size();
+            }
+
+            if (prestamos > 0) {
                 System.out.println("No se puede eliminar \"" + libro.getTitulo() + "\" porque tiene préstamos registrados.");
                 return;
             }
 
-            int ejemplares = contar(conexion, "SELECT COUNT(*) FROM EJEMPLAR WHERE ISBN = ?", isbn);
             if (ejemplares > 0) {
                 System.out.println("Atención: también se eliminarán sus " + ejemplares + " ejemplar(es).");
             }
@@ -209,35 +216,18 @@ public class Libro {
                 return;
             }
 
-            String sql = "DELETE FROM LIBRO WHERE ISBN = ?";
-
-            try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-                instruccion.setString(1, isbn);
-
-                int resultado = instruccion.executeUpdate();
-
-                if (resultado == 1) {
-                    System.out.println("Libro eliminado correctamente.");
-                } else {
-                    System.out.println("No se pudo eliminar el libro.");
-                }
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                session.beginTransaction();
+                Libro libroEliminar = session.get(Libro.class, isbn);
+                session.remove(libroEliminar);
+                session.getTransaction().commit();
+                System.out.println("Libro eliminado correctamente.");
             }
-        } catch (SQLException e) {
+
+        } catch (Exception e) {
             System.out.println("Error al eliminar el libro: " + e.getMessage());
         }
     }
-
-    private static int contar(Connection conexion, String sql, String isbn) throws SQLException {
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-            instruccion.setString(1, isbn);
-
-            try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                conjuntoResultados.next();
-                return conjuntoResultados.getInt(1);
-            }
-        }
-    }
-
 
     public static Libro buscarPorIsbn(String isbn) {
 

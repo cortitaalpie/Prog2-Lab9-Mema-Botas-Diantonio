@@ -99,7 +99,7 @@ public class Main {
                     Libro.modificar(sc);
                     break;
                 case 5:
-                    Libro.eliminar(sc, conexion);
+                    Libro.eliminar(sc);
                     break;
                 case 0:
                     break;
@@ -137,7 +137,7 @@ public class Main {
                     Socio.modificar(sc);
                     break;
                 case 5:
-                    Socio.eliminar(sc, conexion);
+                    Socio.eliminar(sc);
                     break;
                 case 0:
                     break;

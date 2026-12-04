@@ -185,18 +185,24 @@ public class Socio {
         }
     }
 
-    public static void eliminar(Scanner sc, Connection conexion) {
+    public static void eliminar(Scanner sc) {
         int idSocio = Main.leerEntero(sc, "Ingrese el ID del socio a eliminar: ");
 
         try {
-            Socio socio = buscarPorId(conexion, idSocio);
+            Socio socio = buscarPorId(idSocio);
 
             if (socio == null) {
                 System.out.println("No se encontró un socio con ese ID.");
                 return;
             }
 
-            if (contarPrestamos(conexion, idSocio) > 0) {
+            int prestamos;
+
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                prestamos = session.createQuery("FROM Prestamo WHERE socio.idSocio = :idSocio", Prestamo.class).setParameter("idSocio", idSocio).getResultList().size();
+            }
+
+            if (prestamos > 0) {
                 System.out.println("No se puede eliminar a " + socio.getNombre() + " porque tiene préstamos registrados.");
                 return;
             }
@@ -208,36 +214,19 @@ public class Socio {
                 return;
             }
 
-            String sql = "DELETE FROM SOCIO WHERE id_socio = ?";
-
-            try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-                instruccion.setInt(1, idSocio);
-
-                int resultado = instruccion.executeUpdate();
-
-                if (resultado == 1) {
-                    System.out.println("Socio eliminado correctamente.");
-                } else {
-                    System.out.println("No se pudo eliminar el socio.");
-                }
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                session.beginTransaction();
+                Socio socioEliminar = session.get(Socio.class, idSocio);
+                session.remove(socioEliminar);
+                session.getTransaction().commit();
+                System.out.println("Socio eliminado correctamente.");
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.out.println("Error al eliminar el socio: " + e.getMessage());
         }
     }
 
-    private static int contarPrestamos(Connection conexion, int idSocio) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM PRESTAMO WHERE id_socio = ?";
 
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-            instruccion.setInt(1, idSocio);
-
-            try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                conjuntoResultados.next();
-                return conjuntoResultados.getInt(1);
-            }
-        }
-    }
 
     public static Socio buscarPorDni(String dni){
 
