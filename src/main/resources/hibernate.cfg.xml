@@ -17,5 +17,6 @@
         <mapping class="test.Libro"/>
         <mapping class="test.Socio"/>
         <mapping class="test.Ejemplar"/>
+        <mapping class="test.Prestamo"/>
     </session-factory>
 </hibernate-configuration>

@@ -9,25 +9,55 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.Scanner;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinColumns;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import org.hibernate.Session;
+
+
+@Entity
+@Table(name = "PRESTAMO")
 public class Prestamo {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_prestamo")
     private int idPrestamo;
-    private int idSocio;
-    private String isbn;
-    private int nroEjemplar;
+
+    @ManyToOne
+    @JoinColumn(name = "id_socio")
+    private Socio socio;
+
+    // la clave de Ejemplar es compuesta, así que la relación usa las dos columnas
+    @ManyToOne
+    @JoinColumns({
+            @JoinColumn(name = "ISBN", referencedColumnName = "ISBN"),
+            @JoinColumn(name = "nro_ejemplar", referencedColumnName = "nro_ejemplar")
+    })
+    private Ejemplar ejemplar;
+
+    @Column(name = "fecha_prestamo")
     private LocalDate fechaPrestamo;
+
+    @Column(name = "fecha_devolucion_prevista")
     private LocalDate fechaDevolucionPrevista;
+
+    @Column(name = "fecha_devolucion_real")
     private LocalDate fechaDevolucionReal;
 
-    public Prestamo(int idPrestamo, int idSocio, String isbn, int nroEjemplar, LocalDate fechaPrestamo,
-                    LocalDate fechaDevolucionPrevista, LocalDate fechaDevolucionReal) {
-        this.idPrestamo = idPrestamo;
-        this.idSocio = idSocio;
-        this.isbn = isbn;
-        this.nroEjemplar = nroEjemplar;
+    public Prestamo() { }
+
+    public Prestamo(Socio socio, Ejemplar ejemplar, LocalDate fechaPrestamo, LocalDate fechaDevolucionPrevista) {
+        this.socio = socio;
+        this.ejemplar = ejemplar;
         this.fechaPrestamo = fechaPrestamo;
         this.fechaDevolucionPrevista = fechaDevolucionPrevista;
-        this.fechaDevolucionReal = fechaDevolucionReal;
     }
 
     public int getIdPrestamo() {
@@ -35,15 +65,15 @@ public class Prestamo {
     }
 
     public int getIdSocio() {
-        return idSocio;
+        return socio.getIdSocio();
     }
 
     public String getIsbn() {
-        return isbn;
+        return ejemplar.getIsbn();
     }
 
     public int getNroEjemplar() {
-        return nroEjemplar;
+        return ejemplar.getNroEjemplar();
     }
 
     public LocalDate getFechaPrestamo() {
@@ -56,6 +86,14 @@ public class Prestamo {
 
     public LocalDate getFechaDevolucionReal() {
         return fechaDevolucionReal;
+    }
+
+    public Socio getSocio() {
+        return socio;
+    }
+
+    public Ejemplar getEjemplar() {
+        return ejemplar;
     }
 
     public static void registrar(Scanner sc, Connection conexion) {
@@ -138,7 +176,7 @@ public class Prestamo {
         int idPrestamo = Main.leerEntero(sc, "ID del préstamo: ");
 
         try {
-            Prestamo prestamo = buscarPorId(conexion, idPrestamo);
+            Prestamo prestamo = buscarPorId(idPrestamo);
 
             if (prestamo == null) {
                 System.out.println("No se encontró un préstamo con ese ID.");
@@ -188,32 +226,10 @@ public class Prestamo {
         }
     }
 
-    public static Prestamo buscarPorId(Connection conexion, int idPrestamo) throws SQLException {
-        String sql = "SELECT * FROM PRESTAMO WHERE id_prestamo = ?";
-
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-            instruccion.setInt(1, idPrestamo);
-
-            try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                if (conjuntoResultados.next()) {
-                    Date fechaReal = conjuntoResultados.getDate("fecha_devolucion_real");
-                    LocalDate fechaDevolucionReal = null;
-                    if (fechaReal != null) {
-                        fechaDevolucionReal = fechaReal.toLocalDate();
-                    }
-
-                    return new Prestamo(conjuntoResultados.getInt("id_prestamo"),
-                            conjuntoResultados.getInt("id_socio"),
-                            conjuntoResultados.getString("ISBN"),
-                            conjuntoResultados.getInt("nro_ejemplar"),
-                            conjuntoResultados.getDate("fecha_prestamo").toLocalDate(),
-                            conjuntoResultados.getDate("fecha_devolucion_prevista").toLocalDate(),
-                            fechaDevolucionReal);
-                }
-            }
+    public static Prestamo buscarPorId(int idPrestamo) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.get(Prestamo.class, idPrestamo);
         }
-
-        return null;
     }
 
     public static void listar(Connection conexion) {
