@@ -1,9 +1,5 @@
 package test;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -12,7 +8,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
 import org.hibernate.Session;
-import org.hibernate.HibernateException;
 
 @Entity
 @Table(name = "LIBRO")
@@ -104,7 +99,7 @@ public class Libro {
                 session.getTransaction().commit();
                 System.out.println("Libro agregado correctamente.");
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al agregar el libro: " + e.getMessage());
         }
     }
@@ -124,7 +119,7 @@ public class Libro {
                         libro.getTitulo(),
                         libro.getAutor());
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al listar los libros: " + e.getMessage());
         }
     }
@@ -140,7 +135,7 @@ public class Libro {
             } else {
                 System.out.println("\n" + libro);
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al buscar el libro: " + e.getMessage());
         }
     }
@@ -176,7 +171,7 @@ public class Libro {
             session.getTransaction().commit();
             System.out.println("Libro modificado correctamente.");
         }
-            } catch (HibernateException e) {
+            } catch (Exception e) {
         System.out.println("Error al modificar el libro: " + e.getMessage());
     }
     }
@@ -236,25 +231,5 @@ public class Libro {
 
             return session.get(Libro.class, isbn);
         }
-    }
-
-    public static Libro buscarPorIsbn(Connection conexion, String isbn) throws SQLException {
-        String sql = "SELECT * FROM LIBRO WHERE ISBN = ?";
-
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-            instruccion.setString(1, isbn);
-
-            try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                if (conjuntoResultados.next()) {
-                    return new Libro(conjuntoResultados.getString("ISBN"),
-                            conjuntoResultados.getString("titulo"),
-                            conjuntoResultados.getString("autor"),
-                            conjuntoResultados.getString("editorial"),
-                            conjuntoResultados.getInt("anio_publicacion"));
-                }
-            }
-        }
-
-        return null;
     }
 }

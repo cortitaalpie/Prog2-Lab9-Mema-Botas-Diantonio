@@ -1,11 +1,5 @@
 package test;
 
-import java.sql.Connection;
-import java.sql.Date;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
@@ -15,7 +9,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
 import org.hibernate.Session;
-import org.hibernate.HibernateException;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 
@@ -110,7 +103,7 @@ public class Socio {
                 session.getTransaction().commit();
                 System.out.println("Socio agregado correctamente con ID " + nuevoSocio.getIdSocio() + ".");
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al agregar el socio: " + e.getMessage());
         }
     }
@@ -131,7 +124,7 @@ public class Socio {
                         socio.getDni(),
                         socio.getTelefono());
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al listar los socios: " + e.getMessage());
         }
     }
@@ -147,7 +140,7 @@ public class Socio {
             } else {
                 System.out.println("\n" + socio);
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al buscar el socio: " + e.getMessage());
         }
     }
@@ -180,7 +173,7 @@ public class Socio {
                 System.out.println("Socio modificado correctamente.");
 
             }
-        }catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al modificar el socio: " + e.getMessage());
         }
     }
@@ -243,35 +236,11 @@ public class Socio {
 
     }
 
-    public static Socio buscarPorId(Connection conexion, int idSocio) throws SQLException {
-        String sql = "SELECT * FROM SOCIO WHERE id_socio = ?";
-
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-            instruccion.setInt(1, idSocio);
-
-            try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                if (conjuntoResultados.next()) {
-                    return crearSocio(conjuntoResultados);
-                }
-            }
-        }
-
-        return null;
-    }
-
     public static Socio buscarPorId(int idSocio){
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
 
             return session.get(Socio.class, idSocio);
         }
-    }
-
-    private static Socio crearSocio(ResultSet conjuntoResultados) throws SQLException {
-        return new Socio(conjuntoResultados.getInt("id_socio"),
-                conjuntoResultados.getString("nombre"),
-                conjuntoResultados.getString("DNI"),
-                conjuntoResultados.getString("telefono"),
-                conjuntoResultados.getDate("fecha_alta").toLocalDate());
     }
 }

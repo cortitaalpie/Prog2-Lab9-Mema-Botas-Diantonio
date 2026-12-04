@@ -1,13 +1,10 @@
 package test;
 
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.Scanner;
-import org.hibernate.Session;
 
 public class Main {
 
@@ -17,61 +14,52 @@ public class Main {
 
         Scanner sc = new Scanner(System.in);
 
-        try ( Session session = HibernateUtil.getSessionFactory().openSession()){
-            if (session == null) {
-                System.out.println("No se puede continuar sin conexión a la base de datos.");
-                return;
+        // si no se puede conectar, el bloque static de HibernateUtil falla y lanza ExceptionInInitializerError
+        try {
+            HibernateUtil.getSessionFactory();
+            System.out.println("Conexión exitosa a la base de datos biblioteca_db.");
+        } catch (ExceptionInInitializerError e) {
+            System.out.println("No se puede continuar sin conexión a la base de datos.");
+            return;
+        }
+
+        int opcion;
+
+        do {
+            System.out.println("\n====================================");
+            System.out.println("       SISTEMA DE BIBLIOTECA");
+            System.out.println("====================================\n");
+            System.out.println("1. Gestionar libros");
+            System.out.println("2. Gestionar socios");
+            System.out.println("3. Gestionar ejemplares");
+            System.out.println("4. Gestionar préstamos");
+            System.out.println("0. Salir");
+            System.out.print("\nSeleccione una opción: ");
+            opcion = leerOpcion(sc);
+
+            switch (opcion) {
+                case 1:
+                    menuLibros(sc);
+                    break;
+                case 2:
+                    menuSocios(sc);
+                    break;
+                case 3:
+                    menuEjemplares(sc);
+                    break;
+                case 4:
+                    menuPrestamos(sc);
+                    break;
+                case 0:
+                    System.out.println("Saliendo del sistema...");
+                    break;
+                default:
+                    System.out.println("Opción inválida.");
             }
-        }
-
-        try (Connection conexion = Conexion.conectar()) {
-
-            if (conexion == null) {
-                System.out.println("No se puede continuar sin conexión a la base de datos.");
-                return;
-            }   
-
-            int opcion;
-
-            do {
-                System.out.println("\n====================================");
-                System.out.println("       SISTEMA DE BIBLIOTECA");
-                System.out.println("====================================\n");
-                System.out.println("1. Gestionar libros");
-                System.out.println("2. Gestionar socios");
-                System.out.println("3. Gestionar ejemplares");
-                System.out.println("4. Gestionar préstamos");
-                System.out.println("0. Salir");
-                System.out.print("\nSeleccione una opción: ");
-                opcion = leerOpcion(sc);
-
-                switch (opcion) {
-                    case 1:
-                        menuLibros(sc, conexion);
-                        break;
-                    case 2:
-                        menuSocios(sc, conexion);
-                        break;
-                    case 3:
-                        menuEjemplares(sc, conexion);
-                        break;
-                    case 4:
-                        menuPrestamos(sc, conexion);
-                        break;
-                    case 0:
-                        System.out.println("Saliendo del sistema...");
-                        break;
-                    default:
-                        System.out.println("Opción inválida.");
-                }
-            } while (opcion != 0);
-
-        } catch (SQLException e) {
-            System.out.println("Error al cerrar la conexión: " + e.getMessage());
-        }
+        } while (opcion != 0);
     }
 
-    private static void menuLibros(Scanner sc, Connection conexion) {
+    private static void menuLibros(Scanner sc) {
         int opcion;
 
         do {
@@ -109,7 +97,7 @@ public class Main {
         } while (opcion != 0);
     }
 
-    private static void menuSocios(Scanner sc, Connection conexion) {
+    private static void menuSocios(Scanner sc) {
         int opcion;
 
         do {
@@ -147,7 +135,7 @@ public class Main {
         } while (opcion != 0);
     }
 
-    private static void menuEjemplares(Scanner sc, Connection conexion) {
+    private static void menuEjemplares(Scanner sc) {
         int opcion;
 
         do {
@@ -177,7 +165,7 @@ public class Main {
         } while (opcion != 0);
     }
 
-    private static void menuPrestamos(Scanner sc, Connection conexion) {
+    private static void menuPrestamos(Scanner sc) {
         int opcion;
 
         do {

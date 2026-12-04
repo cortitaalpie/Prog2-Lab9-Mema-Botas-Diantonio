@@ -3,13 +3,8 @@ package test;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import org.hibernate.HibernateException;
 import org.hibernate.Session;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -76,7 +71,7 @@ public class Ejemplar {
             session.getTransaction().commit();
             System.out.println("Ejemplar agregado correctamente.");
         }
-    } catch (HibernateException e) {
+    } catch (Exception e) {
         System.out.println("Error al agregar el ejemplar: " + e.getMessage());
     }
 }
@@ -110,7 +105,7 @@ public class Ejemplar {
                     System.out.println("El libro no tiene ejemplares registrados.");
                 }
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al listar los ejemplares: " + e.getMessage());
         }
     }
@@ -160,7 +155,7 @@ public class Ejemplar {
                 System.out.println("Estado modificado correctamente");
 
             }
-        } catch (HibernateException e) {
+        } catch (Exception e) {
             System.out.println("Error al modificar el estado: " + e.getMessage());
         }
     }
@@ -170,24 +165,5 @@ public class Ejemplar {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.get(Ejemplar.class, new EjemplarId(isbn, nroEjemplar));
         }
-    }
-
-    public static Ejemplar buscar(Connection conexion, String isbn, int nroEjemplar) throws SQLException {
-        String sql = "SELECT * FROM EJEMPLAR WHERE ISBN = ? AND nro_ejemplar = ?";
-
-        try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-            instruccion.setString(1, isbn);
-            instruccion.setInt(2, nroEjemplar);
-
-            try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                if (conjuntoResultados.next()) {
-                    return new Ejemplar(conjuntoResultados.getString("ISBN"),
-                            conjuntoResultados.getInt("nro_ejemplar"),
-                            conjuntoResultados.getString("estado"));
-                }
-            }
-        }
-
-        return null;
     }
 }
