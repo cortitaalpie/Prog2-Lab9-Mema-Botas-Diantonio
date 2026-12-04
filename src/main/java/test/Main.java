@@ -191,7 +191,7 @@ public class Main {
 
             switch (opcion) {
                 case 1:
-                    Prestamo.registrar(sc, conexion);
+                    Prestamo.registrar(sc);
                     break;
                 case 2:
                     Prestamo.registrarDevolucion(sc, conexion);

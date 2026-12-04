@@ -96,24 +96,24 @@ public class Prestamo {
         return ejemplar;
     }
 
-    public static void registrar(Scanner sc, Connection conexion) {
+    public static void registrar(Scanner sc) {
         try {
             int idSocio = Main.leerEntero(sc, "ID del socio: ");
-            Socio socio = Socio.buscarPorId(conexion, idSocio);
+            Socio socio = Socio.buscarPorId(idSocio);
             if (socio == null) {
                 System.out.println("No se encontró un socio con ese ID.");
                 return;
             }
 
             String isbn = Main.leerTexto(sc, "ISBN: ");
-            Libro libro = Libro.buscarPorIsbn(conexion, isbn);
+            Libro libro = Libro.buscarPorIsbn(isbn);
             if (libro == null) {
                 System.out.println("No se encontró un libro con ese ISBN.");
                 return;
             }
 
             int nroEjemplar = Main.leerEntero(sc, "Número de ejemplar: ");
-            Ejemplar ejemplar = Ejemplar.buscar(conexion, isbn, nroEjemplar);
+            Ejemplar ejemplar = Ejemplar.buscar(isbn, nroEjemplar);
             if (ejemplar == null) {
                 System.out.println("No se encontró ese ejemplar.");
                 return;
@@ -129,45 +129,23 @@ public class Prestamo {
                 System.out.println("La fecha prevista de devolución no puede ser anterior a la del préstamo.");
                 return;
             }
+            Prestamo nuevoPrestamo = new Prestamo(socio, ejemplar, fechaPrestamo, fechaPrevista);
 
-            String sqlPrestamo = "INSERT INTO PRESTAMO (id_socio, ISBN, nro_ejemplar, fecha_prestamo, fecha_devolucion_prevista) VALUES (?, ?, ?, ?, ?)";
-            String sqlEjemplar = "UPDATE EJEMPLAR SET estado = ? WHERE ISBN = ? AND nro_ejemplar = ?";
-
-            // transacción: el INSERT y el UPDATE se guardan juntos o no se guarda ninguno
-            conexion.setAutoCommit(false);
-
-            try (PreparedStatement insertarPrestamo = conexion.prepareStatement(sqlPrestamo, Statement.RETURN_GENERATED_KEYS);
-                 PreparedStatement actualizarEjemplar = conexion.prepareStatement(sqlEjemplar)) {
-
-                insertarPrestamo.setInt(1, idSocio);
-                insertarPrestamo.setString(2, isbn);
-                insertarPrestamo.setInt(3, nroEjemplar);
-                insertarPrestamo.setDate(4, Date.valueOf(fechaPrestamo));
-                insertarPrestamo.setDate(5, Date.valueOf(fechaPrevista));
-                int filasPrestamo = insertarPrestamo.executeUpdate();
-
-                actualizarEjemplar.setString(1, Ejemplar.PRESTADO);
-                actualizarEjemplar.setString(2, isbn);
-                actualizarEjemplar.setInt(3, nroEjemplar);
-                int filasEjemplar = actualizarEjemplar.executeUpdate();
-
-                if (filasPrestamo == 1 && filasEjemplar == 1) {
-                    conexion.commit();
-                    try (ResultSet claves = insertarPrestamo.getGeneratedKeys()) {
-                        claves.next();
-                        System.out.println("Préstamo registrado correctamente con ID " + claves.getInt(1) + ".");
-                    }
-                } else {
-                    conexion.rollback();
-                    System.out.println("No se pudo registrar el préstamo. No se guardó ningún cambio.");
+            ejemplar.setEstado(Ejemplar.PRESTADO);
+            
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                try {
+                    session.beginTransaction();
+                    session.persist(nuevoPrestamo);
+                    session.merge(ejemplar);
+                    session.getTransaction().commit();
+                    System.out.println("Préstamo registrado correctamente con ID " + nuevoPrestamo.getIdPrestamo() + ".");
+                } catch (Exception e) {
+                    session.getTransaction().rollback();
+                    System.out.println("Error al registrar el préstamo. No se guardó ningún cambio: " + e.getMessage());
                 }
-            } catch (SQLException e) {
-                conexion.rollback();
-                System.out.println("Error al registrar el préstamo. No se guardó ningún cambio: " + e.getMessage());
-            } finally {
-                conexion.setAutoCommit(true);
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.out.println("Error al registrar el préstamo: " + e.getMessage());
         }
     }
