@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Scanner;
 
 @Entity
@@ -40,6 +41,10 @@ public class Ejemplar {
 
     public String getEstado() {
         return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 
     public static void agregar(Scanner sc) {
@@ -76,52 +81,46 @@ public class Ejemplar {
     }
 }
 
-    public static void listarPorLibro(Scanner sc, Connection conexion) {
+    public static void listarPorLibro(Scanner sc) {
         String isbn = Main.leerTexto(sc, "ISBN del libro: ");
 
         try {
-            Libro libro = Libro.buscarPorIsbn(conexion, isbn);
+            Libro libro = Libro.buscarPorIsbn(isbn);
 
             if (libro == null) {
                 System.out.println("No se encontró un libro con ese ISBN.");
                 return;
             }
 
-            String sql = "SELECT nro_ejemplar, estado FROM EJEMPLAR WHERE ISBN = ?";
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
-            try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-                instruccion.setString(1, isbn);
+                List<Ejemplar> listado = session.createQuery("FROM Ejemplar WHERE id.isbn = :isbn", Ejemplar.class).setParameter("isbn", isbn).getResultList();
 
-                try (ResultSet conjuntoResultados = instruccion.executeQuery()) {
-                    System.out.println("\nLibro: " + libro.getTitulo() + "\n");
-                    System.out.printf("%-13s%s%n", "Ejemplar", "Estado");
-                    System.out.println("-------------------------");
+                System.out.println("\nLibro: " + libro.getTitulo() + "\n");
+                System.out.printf("%-13s%s%n", "Ejemplar", "Estado");
+                System.out.println("-------------------------");
 
-                    boolean hayEjemplares = false;
+                for (Ejemplar ejemplar : listado) {
+                    System.out.printf("%-13d%s%n",
+                            ejemplar.getNroEjemplar(),
+                            ejemplar.getEstado());
+                }
 
-                    while (conjuntoResultados.next()) {
-                        hayEjemplares = true;
-                        System.out.printf("%-13d%s%n",
-                                conjuntoResultados.getInt("nro_ejemplar"),
-                                conjuntoResultados.getString("estado"));
-                    }
-
-                    if (!hayEjemplares) {
-                        System.out.println("El libro no tiene ejemplares registrados.");
-                    }
+                if (listado.isEmpty()) {
+                    System.out.println("El libro no tiene ejemplares registrados.");
                 }
             }
-        } catch (SQLException e) {
+        } catch (HibernateException e) {
             System.out.println("Error al listar los ejemplares: " + e.getMessage());
         }
     }
 
-    public static void modificarEstado(Scanner sc, Connection conexion) {
+    public static void modificarEstado(Scanner sc) {
         String isbn = Main.leerTexto(sc, "ISBN del libro: ");
         int nroEjemplar = Main.leerEntero(sc, "Número de ejemplar: ");
 
         try {
-            Ejemplar ejemplar = buscar(conexion, isbn, nroEjemplar);
+            Ejemplar ejemplar = buscar(isbn, nroEjemplar);
 
             if (ejemplar == null) {
                 System.out.println("No se encontró ese ejemplar.");
@@ -152,22 +151,16 @@ public class Ejemplar {
                 return;
             }
 
-            String sql = "UPDATE EJEMPLAR SET estado = ? WHERE ISBN = ? AND nro_ejemplar = ?";
+            ejemplar.setEstado(nuevoEstado);
 
-            try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-                instruccion.setString(1, nuevoEstado);
-                instruccion.setString(2, isbn);
-                instruccion.setInt(3, nroEjemplar);
+            try(Session session = HibernateUtil.getSessionFactory().openSession()){
+                session.beginTransaction();
+                session.merge(ejemplar);
+                session.getTransaction().commit();
+                System.out.println("Estado modificado correctamente");
 
-                int resultado = instruccion.executeUpdate();
-
-                if (resultado == 1) {
-                    System.out.println("Estado modificado correctamente.");
-                } else {
-                    System.out.println("No se pudo modificar el estado.");
-                }
             }
-        } catch (SQLException e) {
+        } catch (HibernateException e) {
             System.out.println("Error al modificar el estado: " + e.getMessage());
         }
     }

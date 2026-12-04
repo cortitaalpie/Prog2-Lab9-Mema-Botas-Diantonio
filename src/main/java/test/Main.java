@@ -164,10 +164,10 @@ public class Main {
                     Ejemplar.agregar(sc);
                     break;
                 case 2:
-                    Ejemplar.listarPorLibro(sc, conexion);
+                    Ejemplar.listarPorLibro(sc);
                     break;
                 case 3:
-                    Ejemplar.modificarEstado(sc, conexion);
+                    Ejemplar.modificarEstado(sc);
                     break;
                 case 0:
                     break;
