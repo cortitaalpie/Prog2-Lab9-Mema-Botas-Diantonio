@@ -96,6 +96,10 @@ public class Prestamo {
         return ejemplar;
     }
 
+    public void setFechaDevolucionReal(LocalDate fechaDevolucionReal) {
+        this.fechaDevolucionReal = fechaDevolucionReal;
+    }
+
     public static void registrar(Scanner sc) {
         try {
             int idSocio = Main.leerEntero(sc, "ID del socio: ");
@@ -150,7 +154,7 @@ public class Prestamo {
         }
     }
 
-    public static void registrarDevolucion(Scanner sc, Connection conexion) {
+    public static void registrarDevolucion(Scanner sc) {
         int idPrestamo = Main.leerEntero(sc, "ID del préstamo: ");
 
         try {
@@ -168,38 +172,23 @@ public class Prestamo {
 
             LocalDate hoy = LocalDate.now();
 
-            String sqlPrestamo = "UPDATE PRESTAMO SET fecha_devolucion_real = ? WHERE id_prestamo = ?";
-            String sqlEjemplar = "UPDATE EJEMPLAR SET estado = ? WHERE ISBN = ? AND nro_ejemplar = ?";
+            prestamo.setFechaDevolucionReal(hoy);
+            prestamo.getEjemplar().setEstado(Ejemplar.DISPONIBLE);
 
-            // transacción: la fecha de devolución y el cambio de estado se guardan juntos o no se guarda ninguno
-            conexion.setAutoCommit(false);
-
-            try (PreparedStatement actualizarPrestamo = conexion.prepareStatement(sqlPrestamo);
-                 PreparedStatement actualizarEjemplar = conexion.prepareStatement(sqlEjemplar)) {
-
-                actualizarPrestamo.setDate(1, Date.valueOf(hoy));
-                actualizarPrestamo.setInt(2, idPrestamo);
-                int filasPrestamo = actualizarPrestamo.executeUpdate();
-
-                actualizarEjemplar.setString(1, Ejemplar.DISPONIBLE);
-                actualizarEjemplar.setString(2, prestamo.getIsbn());
-                actualizarEjemplar.setInt(3, prestamo.getNroEjemplar());
-                int filasEjemplar = actualizarEjemplar.executeUpdate();
-
-                if (filasPrestamo == 1 && filasEjemplar == 1) {
-                    conexion.commit();
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                // transacción: la fecha de devolución y el cambio de estado se guardan juntos o no se guarda ninguno
+                try {
+                    session.beginTransaction();
+                    session.merge(prestamo);
+                    session.merge(prestamo.getEjemplar());
+                    session.getTransaction().commit();
                     System.out.println("Devolución registrada correctamente el " + hoy.format(Main.FORMATO_FECHA) + ".");
-                } else {
-                    conexion.rollback();
-                    System.out.println("No se pudo registrar la devolución. No se guardó ningún cambio.");
+                } catch (Exception e) {
+                    session.getTransaction().rollback();
+                    System.out.println("Error al registrar la devolución. No se guardó ningún cambio: " + e.getMessage());
                 }
-            } catch (SQLException e) {
-                conexion.rollback();
-                System.out.println("Error al registrar la devolución. No se guardó ningún cambio: " + e.getMessage());
-            } finally {
-                conexion.setAutoCommit(true);
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.out.println("Error al registrar la devolución: " + e.getMessage());
         }
     }
