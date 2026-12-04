@@ -3,6 +3,8 @@ package test;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import org.hibernate.HibernateException;
+import org.hibernate.Session;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,11 +42,11 @@ public class Ejemplar {
         return estado;
     }
 
-    public static void agregar(Scanner sc, Connection conexion) {
+    public static void agregar(Scanner sc) {
         String isbn = Main.leerTexto(sc, "ISBN del libro: ");
 
         try {
-            Libro libro = Libro.buscarPorIsbn(conexion, isbn);
+            Libro libro = Libro.buscarPorIsbn(isbn);
 
             if (libro == null) {
                 System.out.println("No se encontró un libro con ese ISBN.");
@@ -58,30 +60,21 @@ public class Ejemplar {
                 return;
             }
 
-            if (buscar(conexion, isbn, nroEjemplar) != null) {
+            if (buscar(isbn, nroEjemplar) != null) {
                 System.out.println("Ya existe el ejemplar " + nroEjemplar + " de \"" + libro.getTitulo() + "\".");
                 return;
             }
-
-            String sql = "INSERT INTO EJEMPLAR (ISBN, nro_ejemplar, estado) VALUES (?, ?, ?)";
-
-            try (PreparedStatement instruccion = conexion.prepareStatement(sql)) {
-                instruccion.setString(1, isbn);
-                instruccion.setInt(2, nroEjemplar);
-                instruccion.setString(3, DISPONIBLE);
-
-                int resultado = instruccion.executeUpdate();
-
-                if (resultado == 1) {
-                    System.out.println("Ejemplar agregado correctamente.");
-                } else {
-                    System.out.println("No se pudo agregar el ejemplar.");
-                }
-            }
-        } catch (SQLException e) {
-            System.out.println("Error al agregar el ejemplar: " + e.getMessage());
+                Ejemplar nuevoEjemplar = new Ejemplar(isbn, nroEjemplar, DISPONIBLE);
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            session.beginTransaction();
+            session.persist(nuevoEjemplar);
+            session.getTransaction().commit();
+            System.out.println("Ejemplar agregado correctamente.");
         }
+    } catch (HibernateException e) {
+        System.out.println("Error al agregar el ejemplar: " + e.getMessage());
     }
+}
 
     public static void listarPorLibro(Scanner sc, Connection conexion) {
         String isbn = Main.leerTexto(sc, "ISBN del libro: ");
@@ -176,6 +169,13 @@ public class Ejemplar {
             }
         } catch (SQLException e) {
             System.out.println("Error al modificar el estado: " + e.getMessage());
+        }
+    }
+
+    public static Ejemplar buscar(String isbn, int nroEjemplar) {
+
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.get(Ejemplar.class, new EjemplarId(isbn, nroEjemplar));
         }
     }
 

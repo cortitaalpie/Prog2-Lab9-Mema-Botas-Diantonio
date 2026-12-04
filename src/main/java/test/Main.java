@@ -161,7 +161,7 @@ public class Main {
 
             switch (opcion) {
                 case 1:
-                    Ejemplar.agregar(sc, conexion);
+                    Ejemplar.agregar(sc);
                     break;
                 case 2:
                     Ejemplar.listarPorLibro(sc, conexion);
