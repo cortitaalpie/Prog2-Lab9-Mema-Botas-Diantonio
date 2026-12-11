@@ -202,7 +202,7 @@ public class Socio {
 
             String respuesta = Main.leerTexto(sc, "¿Está seguro de eliminar al socio \"" + socio.getNombre() + "\"? (S/N): ");
 
-            if (!respuesta.equalsIgnoreCase("S")) {
+            if (!respuesta.toUpperCase().equals("S")) {
                 System.out.println("Operación cancelada.");
                 return;
             }
