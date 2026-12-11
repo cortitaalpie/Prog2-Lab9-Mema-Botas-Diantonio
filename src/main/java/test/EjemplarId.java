@@ -2,15 +2,11 @@ package test;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
 
 import java.io.Serializable;
 import java.util.Objects;
 
 @Embeddable
-@Entity
-@Table(name = "EJEMPLAR")
 public class EjemplarId implements Serializable {
     @Column(name = "ISBN")
     private String isbn;
@@ -18,10 +14,10 @@ public class EjemplarId implements Serializable {
     @Column(name = "nro_ejemplar")
     private int nroEjemplar;
 
-    public EjemplarId(String isbn, int nro_ejemplar){
+    public EjemplarId(String isbn, int nroEjemplar){
 
         this.isbn = isbn;
-        this.nroEjemplar = nro_ejemplar;
+        this.nroEjemplar = nroEjemplar;
     }
 
     public EjemplarId(){
