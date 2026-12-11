@@ -189,10 +189,10 @@ public class Socio {
                 return;
             }
 
-            int prestamos;
+            long prestamos;
 
             try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-                prestamos = session.createQuery("FROM Prestamo WHERE socio.idSocio = :idSocio", Prestamo.class).setParameter("idSocio", idSocio).getResultList().size();
+                prestamos = session.createQuery("SELECT COUNT(*) FROM Prestamo WHERE socio.idSocio = :idSocio", Long.class).setParameter("idSocio", idSocio).getSingleResult();
             }
 
             if (prestamos > 0) {

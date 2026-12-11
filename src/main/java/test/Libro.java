@@ -187,12 +187,12 @@ public class Libro {
                 return;
             }
 
-            int prestamos;
-            int ejemplares;
+            long prestamos;
+            long ejemplares;
 
             try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-                prestamos = session.createQuery("FROM Prestamo WHERE ejemplar.id.isbn = :isbn", Prestamo.class).setParameter("isbn", isbn).getResultList().size();
-                ejemplares = session.createQuery("FROM Ejemplar WHERE id.isbn = :isbn", Ejemplar.class).setParameter("isbn", isbn).getResultList().size();
+                prestamos = session.createQuery("SELECT COUNT(*) FROM Prestamo WHERE ejemplar.id.isbn = :isbn", Long.class).setParameter("isbn", isbn).getSingleResult();
+                ejemplares = session.createQuery("SELECT COUNT(*) FROM Ejemplar WHERE id.isbn = :isbn", Long.class).setParameter("isbn", isbn).getSingleResult();
             }
 
             if (prestamos > 0) {
