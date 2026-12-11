@@ -206,7 +206,7 @@ public class Libro {
 
             String respuesta = Main.leerTexto(sc, "¿Está seguro de eliminar el libro \"" + libro.getTitulo() + "\"? (S/N): ");
 
-            if (!respuesta.equalsIgnoreCase("S")) {
+            if (!respuesta.toUpperCase().equals("S")) {
                 System.out.println("Operación cancelada.");
                 return;
             }
